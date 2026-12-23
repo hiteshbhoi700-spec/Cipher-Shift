@@ -1,4 +1,5 @@
-const CACHE_NAME = "cipher-shift-v4";
+const const CACHE_NAME = "cipher-shift-v5-force";
+
 const ASSETS = [
   "./",
   "./index.html",
