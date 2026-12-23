@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Cipher &amp; Shift</title>
-  <style>
+  <link rel="manifest" href="./manifest.json" />
+<meta name="theme-color" content="#0b0f19" />
+    <style>
     :root {
       --bg: #0b0f19;
       --card: #131b2e;
@@ -764,6 +766,88 @@
     });
 
     syncChrome();
+    if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+    }
+    
   </script>
 </body>
+ 
 </html>
+
+{
+  "name": "Cipher & Shift",
+  "short_name": "CipherShift",
+  "description": "Minimalist daily cipher and tile-shift puzzle game.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b0f19'/%3E%3Crect x='28' y='28' width='60' height='60' rx='12' fill='%2338bdf8'/%3E%3Crect x='104' y='28' width='60' height='60' rx='12' fill='%2322c55e'/%3E%3Crect x='28' y='104' width='60' height='60' rx='12' fill='%23f59e0b'/%3E%3Crect x='104' y='104' width='60' height='60' rx='12' fill='%23eef2ff'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230b0f19'/%3E%3Crect x='74' y='74' width='160' height='160' rx='32' fill='%2338bdf8'/%3E%3Crect x='278' y='74' width='160' height='160' rx='32' fill='%2322c55e'/%3E%3Crect x='74' y='278' width='160' height='160' rx='32' fill='%23f59e0b'/%3E%3Crect x='278' y='278' width='160' height='160' rx='32' fill='%23eef2ff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
+
+const CACHE_NAME = "cipher-shift-v4";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./sw.js"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match("./index.html"));
+    })
+  );
+});
