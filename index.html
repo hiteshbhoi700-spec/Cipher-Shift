@@ -50,24 +50,35 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.4px; }
     .brand small { color: var(--muted); font-size: 0.78rem; }
-    .controls { display: flex; gap: 8px; }
+    .controls { display: flex; gap: 6px; align-items: center; }
     button {
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 8px 11px;
       font-weight: 600;
+      font-size: 0.85rem;
       cursor: pointer;
       transition: transform 0.08s, opacity 0.2s, border-color 0.2s;
     }
-    button:active { transform: scale(0.96); }
+    button:active { transform: scale(0.95); }
+    button.icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
     button.primary {
       background: var(--accent);
       color: #061018;
       border-color: transparent;
+      width: 100%;
     }
     body.paper button.primary { color: #fff; }
     .stats {
@@ -111,7 +122,6 @@
       font-size: 0.8rem;
       font-weight: 700;
       border: 1px dashed var(--border);
-      opacity: 0.9;
     }
     .grid {
       display: grid;
@@ -131,15 +141,24 @@
       font-size: 1.25rem;
       user-select: none;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      transition: transform 0.14s, border-color 0.18s, box-shadow 0.18s;
     }
-    .tile span { font-size: 0.65rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .tile span { font-size: 0.62rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
     .tile.selected {
       border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
     }
-    .tile.ok { border-color: var(--ok); }
+    .tile.ok {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 25%, transparent);
+    }
+    .tile.swapped { animation: swapPop 0.24s ease; }
+    @keyframes swapPop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
     .shake { animation: shake 0.25s; }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -155,18 +174,20 @@
     .status {
       min-height: 22px;
       text-align: center;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       color: var(--accent);
+      margin-top: 10px;
     }
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.65);
+      background: rgba(0,0,0,0.68);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 20;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
@@ -178,8 +199,17 @@
       padding: 20px;
       text-align: center;
     }
-    .modal h2 { margin: 0 0 8px; }
-    .modal p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+    .modal h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    .modal p { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+    .help-list {
+      text-align: left;
+      margin: 0 0 16px;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .help-list li { margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -190,6 +220,7 @@
         <small id="dayLabel">Daily Grid</small>
       </div>
       <div class="controls">
+        <button class="icon-btn" id="helpBtn" type="button" title="How to play">?</button>
         <button id="themeBtn" type="button" title="Toggle theme">Paper</button>
         <button id="soundBtn" type="button" title="Toggle sound">SFX: On</button>
       </div>
@@ -217,6 +248,21 @@
     </div>
   </div>
 
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <h2>How to Play</h2>
+      <ul class="help-list">
+        <li>Look at the <strong>4 target boxes</strong> at the top (letter + color).</li>
+        <li><strong>Tap any 2 tiles</strong> on the grid to swap their places.</li>
+        <li>Match all 4 exact tiles in <strong>SLOT 1–4</strong> to lock them green and win!</li>
+        <li><strong>Hint</strong> auto-places one tile (+2 moves penalty).</li>
+      </ul>
+      <button class="primary" id="closeHelpBtn" type="button">Got It</button>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
   <div class="modal-backdrop" id="winModal">
     <div class="modal">
       <h2>Solved!</h2>
@@ -259,6 +305,9 @@
       o.connect(g); g.connect(ctx.destination);
       o.start(); o.stop(ctx.currentTime + dur);
     }
+    function vibrate(ms = 14) {
+      if (navigator.vibrate) try { navigator.vibrate(ms); } catch {}
+    }
 
     function todayKey() {
       const d = new Date();
@@ -280,13 +329,21 @@
     }));
 
     function makeBoard() {
-      const pool = [...target, ...Array.from({ length: 12 }, () => ({
-        sym: SYMBOLS[Math.floor(rng() * SYMBOLS.length)],
-        col: COLORS[Math.floor(rng() * COLORS.length)]
-      }))];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
+      const r = seededRand(seedNum + 99);
+      const exactTargets = target.map(t => ({ ...t }));
+      const decoys = Array.from({ length: 12 }, () => ({
+        sym: SYMBOLS[Math.floor(r() * SYMBOLS.length)],
+        col: COLORS[Math.floor(r() * COLORS.length)]
+      }));
+      let pool = [...exactTargets, ...decoys];
+
+      for (let attempt = 0; attempt < 10; attempt++) {
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(r() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const alreadySolved = target.every((t, i) => pool[i].sym === t.sym && pool[i].col === t.col);
+        if (!alreadySolved) break;
       }
       return pool;
     }
@@ -294,11 +351,15 @@
     let board = makeBoard();
     let history = [];
     let selected = null;
+    let lastSwapped = [];
     let moves = 0;
     let solvedToday = false;
 
     const els = {
       dayLabel: document.getElementById("dayLabel"),
+      helpBtn: document.getElementById("helpBtn"),
+      helpModal: document.getElementById("helpModal"),
+      closeHelpBtn: document.getElementById("closeHelpBtn"),
       themeBtn: document.getElementById("themeBtn"),
       soundBtn: document.getElementById("soundBtn"),
       streakVal: document.getElementById("streakVal"),
@@ -355,12 +416,14 @@
       board.forEach((tile, idx) => {
         const btn = document.createElement("div");
         const isOk = idx < 4 && tile.sym === target[idx].sym && tile.col === target[idx].col;
-        btn.className = `tile${selected === idx ? " selected" : ""}${isOk ? " ok" : ""}`;
+        const wasSwapped = lastSwapped.includes(idx);
+        btn.className = `tile${selected === idx ? " selected" : ""}${isOk ? " ok" : ""}${wasSwapped ? " swapped" : ""}`;
         btn.style.background = `linear-gradient(160deg, ${tile.col}33, var(--bg))`;
         btn.innerHTML = `${tile.sym}<span>SLOT ${idx + 1}</span>`;
         btn.addEventListener("click", () => onTileTap(idx));
         els.grid.appendChild(btn);
       });
+      lastSwapped = [];
 
       if (matched === 4 && !solvedToday) {
         solvedToday = true;
@@ -373,6 +436,7 @@
         const best = store.get(`cs_best_${dayKey}`, moves);
         store.set(`cs_best_${dayKey}`, Math.min(best, moves));
         beep(780, 0.14, "triangle");
+        vibrate(35);
         els.winText.textContent = `Top cipher aligned in ${moves} moves.`;
         els.winModal.classList.add("open");
         syncHeader();
@@ -381,6 +445,7 @@
 
     function onTileTap(idx) {
       beep(440, 0.04);
+      vibrate(10);
       if (selected === null) {
         selected = idx;
         els.status.textContent = `Selected Slot ${idx + 1} — tap another tile to swap`;
@@ -393,11 +458,20 @@
         render();
         return;
       }
+      const prevMatched = countMatched();
       history.push(board.map(x => ({ ...x })));
       [board[selected], board[idx]] = [board[idx], board[selected]];
+      lastSwapped = [selected, idx];
       moves++;
       selected = null;
-      els.status.textContent = "Swapped!";
+      const nowMatched = countMatched();
+      if (nowMatched > prevMatched) {
+        beep(660, 0.08, "triangle");
+        vibrate(20);
+        els.status.textContent = `Nice! ${nowMatched}/4 locked`;
+      } else {
+        els.status.textContent = "Swapped!";
+      }
       render();
     }
 
@@ -425,9 +499,11 @@
         if (found !== -1) {
           history.push(board.map(x => ({ ...x })));
           [board[i], board[found]] = [board[found], board[i]];
+          lastSwapped = [i, found];
           moves += 2;
           selected = null;
-          beep(620, 0.09);
+          beep(620, 0.09, "triangle");
+          vibrate(18);
           els.status.textContent = `Hint placed Slot ${i + 1} (+2 moves penalty)`;
           render();
           return;
@@ -440,6 +516,7 @@
       board = makeBoard();
       history = [];
       selected = null;
+      lastSwapped = [];
       moves = 0;
       solvedToday = false;
       els.status.textContent = "Fresh daily board";
@@ -457,6 +534,12 @@
       soundOn = !soundOn;
       store.set("cs_sound", soundOn);
       render();
+    });
+
+    els.helpBtn.addEventListener("click", () => els.helpModal.classList.add("open"));
+    els.closeHelpBtn.addEventListener("click", () => els.helpModal.classList.remove("open"));
+    els.helpModal.addEventListener("click", (e) => {
+      if (e.target === els.helpModal) els.helpModal.classList.remove("open");
     });
 
     els.shareBtn.addEventListener("click", async () => {
