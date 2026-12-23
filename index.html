@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cipher & Shift</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --text: #eef2ff;
+      --muted: #8ea0c6;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(255,255,255,0.12);
+    }
+    body.paper {
+      --bg: #f6f1e7;
+      --card: #fffdf8;
+      --text: #1f2421;
+      --muted: #666d66;
+      --accent: #c2410c;
+      --ok: #15803d;
+      --warn: #b45309;
+      --border: rgba(31,36,33,0.14);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+      transition: background 0.25s, color 0.25s;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.5px; }
+    .brand small { color: var(--muted); font-size: 0.78rem; }
+    .controls { display: flex; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.2s, border-color 0.2s;
+    }
+    button:active { transform: scale(0.96); }
+    button.primary {
+      background: var(--accent);
+      color: #061018;
+      border-color: transparent;
+    }
+    body.paper button.primary { color: #fff; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat .val { font-size: 1.15rem; font-weight: 700; }
+    .stat .lbl { font-size: 0.72rem; color: var(--muted); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .target-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .target-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .target-cell {
+      padding: 7px 4px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px dashed var(--border);
+      opacity: 0.9;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .tile span { font-size: 0.65rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .tile.selected {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    .tile.ok { border-color: var(--ok); }
+    .shake { animation: shake 0.25s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .status {
+      min-height: 22px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+    .modal h2 { margin: 0 0 8px; }
+    .modal p { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Cipher &amp; Shift</h1>
+        <small id="dayLabel">Daily Grid</small>
+      </div>
+      <div class="controls">
+        <button id="themeBtn" type="button" title="Toggle theme">Paper</button>
+        <button id="soundBtn" type="button" title="Toggle sound">SFX: On</button>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><div class="val" id="streakVal">0</div><div class="lbl">Streak</div></div>
+      <div class="stat"><div class="val" id="movesVal">0</div><div class="lbl">Moves</div></div>
+      <div class="stat"><div class="val" id="matchedVal">0/4</div><div class="lbl">Row 1 Lock</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="target-row">
+        <span>Match Top Row Target</span>
+        <span id="bestVal">Best: —</span>
+      </div>
+      <div class="target-strip" id="targetStrip"></div>
+      <div class="grid" id="grid"></div>
+      <div class="actions">
+        <button id="undoBtn" type="button">Undo</button>
+        <button id="hintBtn" type="button">Hint</button>
+        <button id="resetBtn" type="button">Reset</button>
+      </div>
+      <div class="status" id="status">Tap 2 tiles to swap &amp; align the top cipher</div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="winModal">
+    <div class="modal">
+      <h2>Solved!</h2>
+      <p id="winText">Completed in 0 moves.</p>
+      <button class="primary" id="shareBtn" type="button">Copy Result Card</button>
+      <button id="closeModalBtn" type="button" style="margin-top:8px;width:100%;">Keep Exploring</button>
+    </div>
+  </div>
+
+  <script>
+    const SYMBOLS = ["A", "C", "E", "K", "M", "R", "S", "T"];
+    const COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
+
+    const store = {
+      get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+
+    let soundOn = store.get("cs_sound", true);
+    let isPaper = store.get("cs_paper", false);
+    if (isPaper) document.body.classList.add("paper");
+
+    const audioCtx = () => {
+      if (!soundOn) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx.ctx) audioCtx.ctx = new Ctx();
+      if (audioCtx.ctx.state === "suspended") audioCtx.ctx.resume();
+      return audioCtx.ctx;
+    };
+    function beep(freq = 520, dur = 0.07, type = "sine") {
+      const ctx = audioCtx();
+      if (!ctx) return;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    }
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    }
+    function seededRand(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => (s = (s * 16807) % 2147483647) / 2147483647;
+    }
+
+    const dayKey = todayKey();
+    const seedNum = [...dayKey].reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7);
+    const rng = seededRand(seedNum);
+
+    const target = Array.from({ length: 4 }, (_, i) => ({
+      sym: SYMBOLS[Math.floor(rng() * SYMBOLS.length)],
+      col: COLORS[(i * 2 + Math.floor(rng() * 3)) % COLORS.length]
+    }));
+
+    function makeBoard() {
+      const pool = [...target, ...Array.from({ length: 12 }, () => ({
+        sym: SYMBOLS[Math.floor(rng() * SYMBOLS.length)],
+        col: COLORS[Math.floor(rng() * COLORS.length)]
+      }))];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool;
+    }
+
+    let board = makeBoard();
+    let history = [];
+    let selected = null;
+    let moves = 0;
+    let solvedToday = false;
+
+    const els = {
+      dayLabel: document.getElementById("dayLabel"),
+      themeBtn: document.getElementById("themeBtn"),
+      soundBtn: document.getElementById("soundBtn"),
+      streakVal: document.getElementById("streakVal"),
+      movesVal: document.getElementById("movesVal"),
+      matchedVal: document.getElementById("matchedVal"),
+      bestVal: document.getElementById("bestVal"),
+      targetStrip: document.getElementById("targetStrip"),
+      grid: document.getElementById("grid"),
+      status: document.getElementById("status"),
+      winModal: document.getElementById("winModal"),
+      winText: document.getElementById("winText"),
+      shareBtn: document.getElementById("shareBtn"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      undoBtn: document.getElementById("undoBtn"),
+      hintBtn: document.getElementById("hintBtn"),
+      resetBtn: document.getElementById("resetBtn")
+    };
+
+    function syncHeader() {
+      els.dayLabel.textContent = `Daily • ${dayKey}`;
+      els.themeBtn.textContent = isPaper ? "Neon" : "Paper";
+      els.soundBtn.textContent = soundOn ? "SFX: On" : "SFX: Off";
+      const streak = store.get("cs_streak", 0);
+      const best = store.get(`cs_best_${dayKey}`, null);
+      els.streakVal.textContent = streak;
+      els.bestVal.textContent = best ? `Best: ${best}m` : "Best: —";
+    }
+
+    function countMatched() {
+      let c = 0;
+      for (let i = 0; i < 4; i++) {
+        if (board[i].sym === target[i].sym && board[i].col === target[i].col) c++;
+      }
+      return c;
+    }
+
+    function render() {
+      syncHeader();
+      els.targetStrip.innerHTML = "";
+      target.forEach((t, i) => {
+        const div = document.createElement("div");
+        div.className = "target-cell";
+        div.style.background = t.col + "26";
+        div.style.borderColor = t.col;
+        div.textContent = `#${i+1} ${t.sym}`;
+        els.targetStrip.appendChild(div);
+      });
+
+      const matched = countMatched();
+      els.movesVal.textContent = moves;
+      els.matchedVal.textContent = `${matched}/4`;
+
+      els.grid.innerHTML = "";
+      board.forEach((tile, idx) => {
+        const btn = document.createElement("div");
+        const isOk = idx < 4 && tile.sym === target[idx].sym && tile.col === target[idx].col;
+        btn.className = `tile${selected === idx ? " selected" : ""}${isOk ? " ok" : ""}`;
+        btn.style.background = `linear-gradient(160deg, ${tile.col}33, var(--bg))`;
+        btn.innerHTML = `${tile.sym}<span>SLOT ${idx + 1}</span>`;
+        btn.addEventListener("click", () => onTileTap(idx));
+        els.grid.appendChild(btn);
+      });
+
+      if (matched === 4 && !solvedToday) {
+        solvedToday = true;
+        const lastDay = store.get("cs_last_win", null);
+        const prevStreak = store.get("cs_streak", 0);
+        if (lastDay !== dayKey) {
+          store.set("cs_streak", prevStreak + 1);
+          store.set("cs_last_win", dayKey);
+        }
+        const best = store.get(`cs_best_${dayKey}`, moves);
+        store.set(`cs_best_${dayKey}`, Math.min(best, moves));
+        beep(780, 0.14, "triangle");
+        els.winText.textContent = `Top cipher aligned in ${moves} moves.`;
+        els.winModal.classList.add("open");
+        syncHeader();
+      }
+    }
+
+    function onTileTap(idx) {
+      beep(440, 0.04);
+      if (selected === null) {
+        selected = idx;
+        els.status.textContent = `Selected Slot ${idx + 1} — tap another tile to swap`;
+        render();
+        return;
+      }
+      if (selected === idx) {
+        selected = null;
+        els.status.textContent = "Selection cleared";
+        render();
+        return;
+      }
+      history.push(board.map(x => ({ ...x })));
+      [board[selected], board[idx]] = [board[idx], board[selected]];
+      moves++;
+      selected = null;
+      els.status.textContent = "Swapped!";
+      render();
+    }
+
+    els.undoBtn.addEventListener("click", () => {
+      if (!history.length) {
+        els.grid.classList.remove("shake");
+        void els.grid.offsetWidth;
+        els.grid.classList.add("shake");
+        els.status.textContent = "Nothing to undo";
+        return;
+      }
+      board = history.pop();
+      moves = Math.max(0, moves - 1);
+      selected = null;
+      beep(320, 0.06);
+      els.status.textContent = "Undid last swap";
+      render();
+    });
+
+    els.hintBtn.addEventListener("click", () => {
+      for (let i = 0; i < 4; i++) {
+        const t = target[i];
+        if (board[i].sym === t.sym && board[i].col === t.col) continue;
+        const found = board.findIndex((x, j) => j !== i && x.sym === t.sym && x.col === t.col);
+        if (found !== -1) {
+          history.push(board.map(x => ({ ...x })));
+          [board[i], board[found]] = [board[found], board[i]];
+          moves += 2;
+          selected = null;
+          beep(620, 0.09);
+          els.status.textContent = `Hint placed Slot ${i + 1} (+2 moves penalty)`;
+          render();
+          return;
+        }
+      }
+      els.status.textContent = "Already aligned!";
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      board = makeBoard();
+      history = [];
+      selected = null;
+      moves = 0;
+      solvedToday = false;
+      els.status.textContent = "Fresh daily board";
+      render();
+    });
+
+    els.themeBtn.addEventListener("click", () => {
+      isPaper = !isPaper;
+      document.body.classList.toggle("paper", isPaper);
+      store.set("cs_paper", isPaper);
+      render();
+    });
+
+    els.soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      store.set("cs_sound", soundOn);
+      render();
+    });
+
+    els.shareBtn.addEventListener("click", async () => {
+      const text = `Cipher & Shift (${dayKey}) — Solved in ${moves} moves! Streak: ${store.get("cs_streak", 0)}`;
+      try { await navigator.clipboard.writeText(text); els.shareBtn.textContent = "Copied!"; }
+      catch { els.shareBtn.textContent = "Ready"; }
+    });
+
+    els.closeModalBtn.addEventListener("click", () => els.winModal.classList.remove("open"));
+
+    render();
+  </script>
+</body>
+</html>
