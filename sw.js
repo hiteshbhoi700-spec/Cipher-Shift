@@ -1,4 +1,4 @@
-const const CACHE_NAME = "cipher-shift-v5-force";
+const CACHE_NAME = "cipher-shift-v5-force";
 
 const ASSETS = [
   "./",
