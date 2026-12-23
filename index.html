@@ -15,6 +15,7 @@
       --accent: #38bdf8;
       --ok: #22c55e;
       --warn: #f59e0b;
+      --danger: #ef4444;
       --border: rgba(255,255,255,0.12);
     }
     body.paper {
@@ -25,6 +26,7 @@
       --accent: #c2410c;
       --ok: #15803d;
       --warn: #b45309;
+      --danger: #b91c1c;
       --border: rgba(31,36,33,0.14);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -53,21 +55,21 @@
       gap: 8px;
     }
     .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.4px; }
-    .brand small { color: var(--muted); font-size: 0.78rem; }
+    .brand small { color: var(--muted); font-size: 0.76rem; }
     .controls { display: flex; gap: 6px; align-items: center; }
     button {
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 8px 10px;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: transform 0.08s, opacity 0.2s, border-color 0.2s;
     }
     button:active { transform: scale(0.95); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.icon-btn {
       width: 34px;
       height: 34px;
@@ -92,12 +94,12 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px 18px;
+      padding: 20px 16px;
       text-align: center;
     }
     .hero .badge {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--accent);
       border: 1px solid var(--border);
@@ -105,29 +107,39 @@
       padding: 4px 10px;
       margin-bottom: 10px;
     }
-    .hero h2 { margin: 0 0 6px; font-size: 1.5rem; }
-    .hero p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+    .hero h2 { margin: 0 0 6px; font-size: 1.45rem; }
+    .hero p { margin: 0 0 14px; color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
     .menu-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    .pack-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .pack-title:first-child { margin-top: 0; }
     .levels-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
     }
     .lvl-btn {
-      aspect-ratio: 1 / 1;
+      aspect-ratio: 1 / 1.05;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      border-radius: 14px;
+      gap: 1px;
+      border-radius: 12px;
+      padding: 4px;
     }
     .lvl-btn.done { border-color: var(--ok); }
-    .lvl-btn small { font-size: 0.65rem; color: var(--muted); }
+    .lvl-btn small { font-size: 0.62rem; color: var(--warn); }
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -140,7 +152,9 @@
       padding: 10px;
       text-align: center;
     }
-    .stat .val { font-size: 1.15rem; font-weight: 700; }
+    .stat .val { font-size: 1.12rem; font-weight: 700; }
+    .stat .val.warn { color: var(--warn); }
+    .stat .val.danger { color: var(--danger); }
     .stat .lbl { font-size: 0.72rem; color: var(--muted); }
     .panel {
       background: var(--card);
@@ -153,7 +167,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
     .target-strip {
@@ -185,12 +199,28 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       user-select: none;
       cursor: pointer;
+      position: relative;
       transition: transform 0.14s, border-color 0.18s, box-shadow 0.18s;
     }
-    .tile span { font-size: 0.62rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .tile span { font-size: 0.6rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .tile.frozen {
+      border-style: solid;
+      border-color: var(--warn);
+      opacity: 0.88;
+      cursor: not-allowed;
+    }
+    .tile.frozen::after {
+      content: "LOCK";
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 0.52rem;
+      font-weight: 800;
+      color: var(--warn);
+    }
     .tile.selected {
       border-color: var(--accent);
       transform: translateY(-3px) scale(1.03);
@@ -218,10 +248,15 @@
       gap: 8px;
       margin-top: 12px;
     }
+    .rescue-bar {
+      display: none;
+      margin-top: 10px;
+    }
+    .rescue-bar.show { display: block; }
     .status {
       min-height: 22px;
       text-align: center;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--accent);
       margin-top: 10px;
@@ -254,7 +289,7 @@
       border-radius: 12px;
       padding: 10px;
       margin-bottom: 14px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       letter-spacing: 2px;
       word-break: break-word;
     }
@@ -287,45 +322,39 @@
     <!-- SCREEN 1: START SCREEN -->
     <section class="screen active" id="startScreen">
       <div class="hero">
-        <div class="badge">TIER-1 PUZZLE EDITION</div>
+        <div class="badge">v5 • 30 LEVELS + LOCKS</div>
         <h2>Align the Cipher</h2>
-        <p>Swap tiles to lock the top 4 targets. Clear levels to unlock harder patterns or chase your daily streak.</p>
+        <p>Beat move limits, route around <strong>LOCK</strong> tiles, collect 3-star ratings, and protect your daily streak.</p>
         <button class="primary" id="playNextBtn" type="button">Play Level 1</button>
       </div>
       <div class="stats">
-        <div class="stat"><div class="val" id="homeUnlockedVal">1/12</div><div class="lbl">Unlocked</div></div>
-        <div class="stat"><div class="val" id="homeClearedVal">0/12</div><div class="lbl">Cleared</div></div>
+        <div class="stat"><div class="val" id="homeStarsVal">0/90</div><div class="lbl">Stars</div></div>
+        <div class="stat"><div class="val" id="homeClearedVal">0/30</div><div class="lbl">Cleared</div></div>
         <div class="stat"><div class="val" id="homeStreakVal">0</div><div class="lbl">Streak</div></div>
       </div>
       <div class="menu-grid">
-        <button id="openLevelsBtn" type="button">Levels (1–12)</button>
+        <button id="openLevelsBtn" type="button">Levels (1–30)</button>
         <button id="openDailyBtn" type="button">Daily Challenge</button>
       </div>
     </section>
 
     <!-- SCREEN 2: LEVEL SELECT -->
     <section class="screen" id="levelsScreen">
-      <div class="panel">
-        <div class="target-row">
-          <span>Select Level</span>
-          <span id="levelsHint">Clear a level to unlock next</span>
-        </div>
-        <div class="levels-grid" id="levelsGrid"></div>
-      </div>
+      <div class="panel" id="levelsPanel"></div>
     </section>
 
     <!-- SCREEN 3: GAMEPLAY -->
     <section class="screen" id="gameScreen">
       <div class="stats">
         <div class="stat"><div class="val" id="modeVal">LVL 1</div><div class="lbl">Stage</div></div>
-        <div class="stat"><div class="val" id="movesVal">0</div><div class="lbl">Moves</div></div>
+        <div class="stat"><div class="val" id="movesLeftVal">12</div><div class="lbl">Moves Left</div></div>
         <div class="stat"><div class="val" id="matchedVal">0/4</div><div class="lbl">Row 1 Lock</div></div>
       </div>
 
       <div class="panel">
         <div class="target-row">
           <span>Match Top Row Target</span>
-          <span id="parVal">Par: 8</span>
+          <span id="parVal">3★ ≤ 8</span>
         </div>
         <div class="target-strip" id="targetStrip"></div>
         <div class="grid" id="grid"></div>
@@ -333,6 +362,9 @@
           <button id="undoBtn" type="button">Undo</button>
           <button id="hintBtn" type="button">Hint</button>
           <button id="resetBtn" type="button">Reset</button>
+        </div>
+        <div class="rescue-bar" id="rescueBar">
+          <button class="primary" id="rescueBtn" type="button">Out of Moves — Add +3 Moves (Ad Slot)</button>
         </div>
         <div class="status" id="status">Tap 2 tiles to swap &amp; align the top cipher</div>
       </div>
@@ -344,10 +376,10 @@
     <div class="modal">
       <h2>How to Play</h2>
       <ul class="help-list">
-        <li>Start from the menu, pick a <strong>Level (1–12)</strong> or <strong>Daily Challenge</strong>.</li>
-        <li>Look at the <strong>4 target boxes</strong> at the top (letter + color).</li>
-        <li><strong>Tap any 2 tiles</strong> to swap them and lock <strong>SLOT 1–4</strong> green.</li>
-        <li>Higher levels tighten color pools and par moves.</li>
+        <li>Match the <strong>4 target boxes</strong> in <strong>SLOT 1–4</strong> before <strong>Moves Left</strong> hits 0.</li>
+        <li><strong>LOCK</strong> tiles cannot be swapped—plan around them.</li>
+        <li>Earn up to <strong>3★</strong> by finishing at or under par moves.</li>
+        <li>Ran out of moves? Use <strong>+3 Moves</strong> to save the run.</li>
       </ul>
       <button class="primary" id="closeHelpBtn" type="button">Got It</button>
     </div>
@@ -366,7 +398,7 @@
   </div>
 
   <script>
-    const TOTAL_LEVELS = 12;
+    const TOTAL_LEVELS = 30;
     const SYMBOLS = ["A", "C", "E", "K", "M", "R", "S", "T"];
     const COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#a855f7", "#ec4899"];
 
@@ -379,8 +411,8 @@
     let isPaper = store.get("cs_paper", false);
     if (isPaper) document.body.classList.add("paper");
 
-    let unlockedMax = store.get("cs_unlocked", 1);
-    let clearedLevels = store.get("cs_cleared", []);
+    let unlockedMax = store.get("cs_unlocked_v5", 1);
+    let starsMap = store.get("cs_stars_v5", {}); // { "1": 3, ... }
 
     const audioCtx = () => {
       if (!soundOn) return null;
@@ -420,10 +452,12 @@
     let currentLevel = 1;
     let target = [];
     let board = [];
+    let frozenSlots = [];
     let history = [];
     let selected = null;
     let lastSwapped = [];
-    let moves = 0;
+    let movesUsed = 0;
+    let moveLimit = 14;
     let solvedCurrent = false;
     let moveHistoryEmojis = [];
 
@@ -444,12 +478,12 @@
       playNextBtn: document.getElementById("playNextBtn"),
       openLevelsBtn: document.getElementById("openLevelsBtn"),
       openDailyBtn: document.getElementById("openDailyBtn"),
-      homeUnlockedVal: document.getElementById("homeUnlockedVal"),
+      homeStarsVal: document.getElementById("homeStarsVal"),
       homeClearedVal: document.getElementById("homeClearedVal"),
       homeStreakVal: document.getElementById("homeStreakVal"),
-      levelsGrid: document.getElementById("levelsGrid"),
+      levelsPanel: document.getElementById("levelsPanel"),
       modeVal: document.getElementById("modeVal"),
-      movesVal: document.getElementById("movesVal"),
+      movesLeftVal: document.getElementById("movesLeftVal"),
       matchedVal: document.getElementById("matchedVal"),
       parVal: document.getElementById("parVal"),
       targetStrip: document.getElementById("targetStrip"),
@@ -458,6 +492,8 @@
       undoBtn: document.getElementById("undoBtn"),
       hintBtn: document.getElementById("hintBtn"),
       resetBtn: document.getElementById("resetBtn"),
+      rescueBar: document.getElementById("rescueBar"),
+      rescueBtn: document.getElementById("rescueBtn"),
       winModal: document.getElementById("winModal"),
       winTitle: document.getElementById("winTitle"),
       winText: document.getElementById("winText"),
@@ -466,6 +502,10 @@
       shareBtn: document.getElementById("shareBtn"),
       winHomeBtn: document.getElementById("winHomeBtn")
     };
+
+    function totalStars() {
+      return Object.values(starsMap).reduce((a, b) => a + Number(b || 0), 0);
+    }
 
     function showScreen(name) {
       Object.values(screens).forEach(s => s.classList.remove("active"));
@@ -476,29 +516,44 @@
     function syncChrome() {
       els.themeBtn.textContent = isPaper ? "Neon" : "Paper";
       els.soundBtn.textContent = soundOn ? "SFX: On" : "SFX: Off";
-      const streak = store.get("cs_streak", 0);
-      els.homeUnlockedVal.textContent = `${unlockedMax}/${TOTAL_LEVELS}`;
-      els.homeClearedVal.textContent = `${clearedLevels.length}/${TOTAL_LEVELS}`;
-      els.homeStreakVal.textContent = streak;
+      const clearedCount = Object.keys(starsMap).length;
+      els.homeStarsVal.textContent = `${totalStars()}/${TOTAL_LEVELS * 3}`;
+      els.homeClearedVal.textContent = `${clearedCount}/${TOTAL_LEVELS}`;
+      els.homeStreakVal.textContent = store.get("cs_streak", 0);
       els.playNextBtn.textContent = `Play Level ${unlockedMax}`;
 
       if (screens.start.classList.contains("active")) els.subLabel.textContent = "Start Menu";
-      else if (screens.levels.classList.contains("active")) els.subLabel.textContent = "Level Select";
+      else if (screens.levels.classList.contains("active")) els.subLabel.textContent = "Packs (1–30)";
       else els.subLabel.textContent = currentMode === "daily" ? `Daily • ${todayKey()}` : `Level ${currentLevel} of ${TOTAL_LEVELS}`;
     }
 
-    function renderLevelsGrid() {
-      els.levelsGrid.innerHTML = "";
-      for (let lvl = 1; lvl <= TOTAL_LEVELS; lvl++) {
-        const btn = document.createElement("button");
-        const locked = lvl > unlockedMax;
-        const done = clearedLevels.includes(lvl);
-        btn.className = `lvl-btn${done ? " done" : ""}`;
-        btn.disabled = locked;
-        btn.innerHTML = `<strong>${lvl}</strong><small>${locked ? "Locked" : done ? "Cleared" : "Play"}</small>`;
-        btn.addEventListener("click", () => startLevel(lvl));
-        els.levelsGrid.appendChild(btn);
-      }
+    function renderLevelsPanel() {
+      const packs = [
+        { title: "Pack 1 • Warm-Up (1–10)", start: 1, end: 10 },
+        { title: "Pack 2 • Tighter Moves (11–20)", start: 11, end: 20 },
+        { title: "Pack 3 • Cipher Locks (21–30)", start: 21, end: 30 }
+      ];
+      els.levelsPanel.innerHTML = "";
+      packs.forEach(p => {
+        const heading = document.createElement("div");
+        heading.className = "pack-title";
+        heading.textContent = p.title;
+        els.levelsPanel.appendChild(heading);
+
+        const grid = document.createElement("div");
+        grid.className = "levels-grid";
+        for (let lvl = p.start; lvl <= p.end; lvl++) {
+          const locked = lvl > unlockedMax;
+          const st = starsMap[String(lvl)] || 0;
+          const btn = document.createElement("button");
+          btn.className = `lvl-btn${st > 0 ? " done" : ""}`;
+          btn.disabled = locked;
+          btn.innerHTML = `<strong>${lvl}</strong><small>${locked ? "🔒" : st > 0 ? "★".repeat(st) : "Play"}</small>`;
+          btn.addEventListener("click", () => startLevel(lvl));
+          grid.appendChild(btn);
+        }
+        els.levelsPanel.appendChild(grid);
+      });
     }
 
     function getSeedNum() {
@@ -506,33 +561,37 @@
         const key = todayKey();
         return [...key].reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7);
       }
-      return currentLevel * 9973 + 131;
+      return currentLevel * 104729 + 313;
     }
 
-    function getPar() {
-      if (currentMode === "daily") return 10;
-      return Math.max(5, 13 - Math.floor(currentLevel / 2));
+    function getLevelConfig() {
+      if (currentMode === "daily") {
+        return { limit: 15, par3: 10, colorPool: 7, freezeCount: 1 };
+      }
+      if (currentLevel <= 10) return { limit: 18, par3: 12, colorPool: 5, freezeCount: 0 };
+      if (currentLevel <= 20) return { limit: 15, par3: 10, colorPool: 7, freezeCount: 1 };
+      return { limit: 13, par3: 9, colorPool: 8, freezeCount: 2 };
     }
 
     function initBoard() {
+      const cfg = getLevelConfig();
       const seed = getSeedNum();
       const rng = seededRand(seed);
-      const colorPoolSize = currentLevel <= 4 ? 5 : COLORS.length;
 
       target = Array.from({ length: 4 }, (_, i) => ({
         sym: SYMBOLS[Math.floor(rng() * SYMBOLS.length)],
-        col: COLORS[(i * 2 + Math.floor(rng() * colorPoolSize)) % colorPoolSize]
+        col: COLORS[(i * 2 + Math.floor(rng() * cfg.colorPool)) % cfg.colorPool]
       }));
 
-      const r = seededRand(seed + 404);
+      const r = seededRand(seed + 808);
       const exactTargets = target.map(t => ({ ...t }));
       const decoys = Array.from({ length: 12 }, () => ({
         sym: SYMBOLS[Math.floor(r() * SYMBOLS.length)],
-        col: COLORS[Math.floor(r() * colorPoolSize)]
+        col: COLORS[Math.floor(r() * cfg.colorPool)]
       }));
       board = [...exactTargets, ...decoys];
 
-      for (let attempt = 0; attempt < 12; attempt++) {
+      for (let attempt = 0; attempt < 15; attempt++) {
         for (let i = board.length - 1; i > 0; i--) {
           const j = Math.floor(r() * (i + 1));
           [board[i], board[j]] = [board[j], board[i]];
@@ -541,13 +600,25 @@
         if (!alreadySolved) break;
       }
 
+      // Freeze lower-row slots (indices 4..15) so top 4 always remain solvable
+      const candidates = [5, 6, 7, 9, 10, 11, 13, 14];
+      frozenSlots = [];
+      for (let i = 0; i < cfg.freezeCount; i++) {
+        const pick = candidates[Math.floor(r() * candidates.length)];
+        if (!frozenSlots.includes(pick)) frozenSlots.push(pick);
+      }
+
       history = [];
       selected = null;
       lastSwapped = [];
-      moves = 0;
+      movesUsed = 0;
+      moveLimit = cfg.limit;
       solvedCurrent = false;
       moveHistoryEmojis = [];
-      els.status.textContent = "Tap 2 tiles to swap & align the top cipher";
+      els.rescueBar.classList.remove("show");
+      els.status.textContent = frozenSlots.length
+        ? `${frozenSlots.length} LOCK tile(s) active — plan your swaps`
+        : "Tap 2 tiles to swap & align the top cipher";
       renderBoard();
     }
 
@@ -581,10 +652,20 @@
       }).join("");
     }
 
+    function calcStars(moves, cfg) {
+      if (moves <= cfg.par3) return 3;
+      if (moves <= cfg.par3 + 3) return 2;
+      return 1;
+    }
+
     function renderBoard() {
       syncChrome();
+      const cfg = getLevelConfig();
+      const left = Math.max(0, moveLimit - movesUsed);
       els.modeVal.textContent = currentMode === "daily" ? "DAILY" : `LVL ${currentLevel}`;
-      els.parVal.textContent = `Par: ${getPar()}`;
+      els.movesLeftVal.textContent = left;
+      els.movesLeftVal.className = `val${left <= 2 ? " danger" : left <= 4 ? " warn" : ""}`;
+      els.parVal.textContent = `3★ ≤ ${cfg.par3}`;
 
       els.targetStrip.innerHTML = "";
       target.forEach((t, i) => {
@@ -597,15 +678,15 @@
       });
 
       const matched = countMatched();
-      els.movesVal.textContent = moves;
       els.matchedVal.textContent = `${matched}/4`;
 
       els.grid.innerHTML = "";
       board.forEach((tile, idx) => {
         const btn = document.createElement("div");
+        const isFrozen = frozenSlots.includes(idx);
         const isOk = idx < 4 && tile.sym === target[idx].sym && tile.col === target[idx].col;
         const wasSwapped = lastSwapped.includes(idx);
-        btn.className = `tile${selected === idx ? " selected" : ""}${isOk ? " ok" : ""}${wasSwapped ? " swapped" : ""}`;
+        btn.className = `tile${isFrozen ? " frozen" : ""}${selected === idx ? " selected" : ""}${isOk ? " ok" : ""}${wasSwapped ? " swapped" : ""}`;
         btn.style.background = `linear-gradient(160deg, ${tile.col}33, var(--bg))`;
         btn.innerHTML = `${tile.sym}<span>SLOT ${idx + 1}</span>`;
         btn.addEventListener("click", () => onTileTap(idx));
@@ -615,9 +696,11 @@
 
       if (matched === 4 && !solvedCurrent) {
         solvedCurrent = true;
+        els.rescueBar.classList.remove("show");
         beep(780, 0.14, "triangle");
         vibrate(35);
 
+        const earned = calcStars(movesUsed, cfg);
         if (currentMode === "daily") {
           const key = todayKey();
           if (store.get("cs_last_win", null) !== key) {
@@ -625,20 +708,21 @@
             store.set("cs_last_win", key);
           }
           els.winTitle.textContent = "Daily Solved!";
-          els.winText.textContent = `Completed in ${moves} moves.`;
+          els.winText.textContent = `Completed in ${movesUsed} moves (${"★".repeat(earned)}).`;
           els.nextActionBtn.textContent = "Play Next Unlocked Level";
           els.nextActionBtn.dataset.action = "nextLevel";
         } else {
-          if (!clearedLevels.includes(currentLevel)) {
-            clearedLevels.push(currentLevel);
-            store.set("cs_cleared", clearedLevels);
+          const prev = starsMap[String(currentLevel)] || 0;
+          if (earned > prev) {
+            starsMap[String(currentLevel)] = earned;
+            store.set("cs_stars_v5", starsMap);
           }
           if (currentLevel < TOTAL_LEVELS && unlockedMax < currentLevel + 1) {
             unlockedMax = currentLevel + 1;
-            store.set("cs_unlocked", unlockedMax);
+            store.set("cs_unlocked_v5", unlockedMax);
           }
           els.winTitle.textContent = `Level ${currentLevel} Cleared!`;
-          els.winText.textContent = `Solved in ${moves} moves (Par ${getPar()}).`;
+          els.winText.textContent = `Earned ${"★".repeat(earned)} in ${movesUsed} moves.`;
           els.nextActionBtn.textContent = currentLevel < TOTAL_LEVELS ? `Next: Level ${currentLevel + 1}` : "Replay Level 1";
           els.nextActionBtn.dataset.action = currentLevel < TOTAL_LEVELS ? "nextLevel" : "restart";
         }
@@ -647,12 +731,25 @@
         els.shareBtn.textContent = "Copy Emoji Grid";
         els.winModal.classList.add("open");
         syncChrome();
+        return;
+      }
+
+      if (left === 0 && !solvedCurrent) {
+        els.rescueBar.classList.add("show");
+        els.status.textContent = "Out of moves! Tap +3 Moves to continue.";
       }
     }
 
     function onTileTap(idx) {
+      if (solvedCurrent || movesUsed >= moveLimit) return;
+      if (frozenSlots.includes(idx)) {
+        beep(220, 0.08, "sawtooth");
+        els.status.textContent = `Slot ${idx + 1} is LOCKED`;
+        return;
+      }
       beep(440, 0.04);
       vibrate(10);
+
       if (selected === null) {
         selected = idx;
         els.status.textContent = `Selected Slot ${idx + 1} — tap another tile`;
@@ -669,7 +766,7 @@
       history.push(board.map(x => ({ ...x })));
       [board[selected], board[idx]] = [board[idx], board[selected]];
       lastSwapped = [selected, idx];
-      moves++;
+      movesUsed++;
       selected = null;
       moveHistoryEmojis.push(buildRowEmoji());
 
@@ -684,13 +781,21 @@
       renderBoard();
     }
 
+    els.rescueBtn.addEventListener("click", () => {
+      moveLimit += 3;
+      els.rescueBar.classList.remove("show");
+      beep(590, 0.1, "triangle");
+      els.status.textContent = "+3 Moves added! Finish the cipher.";
+      renderBoard();
+    });
+
     els.homeBtn.addEventListener("click", () => showScreen("start"));
     els.playNextBtn.addEventListener("click", () => startLevel(unlockedMax));
-    els.openLevelsBtn.addEventListener("click", () => { renderLevelsGrid(); showScreen("levels"); });
+    els.openLevelsBtn.addEventListener("click", () => { renderLevelsPanel(); showScreen("levels"); });
     els.openDailyBtn.addEventListener("click", startDaily);
 
     els.undoBtn.addEventListener("click", () => {
-      if (!history.length) {
+      if (!history.length || solvedCurrent) {
         els.grid.classList.remove("shake");
         void els.grid.offsetWidth;
         els.grid.classList.add("shake");
@@ -699,26 +804,27 @@
       }
       board = history.pop();
       moveHistoryEmojis.pop();
-      moves = Math.max(0, moves - 1);
+      movesUsed = Math.max(0, movesUsed - 1);
       selected = null;
       beep(320, 0.06);
       renderBoard();
     });
 
     els.hintBtn.addEventListener("click", () => {
+      if (solvedCurrent || movesUsed >= moveLimit) return;
       for (let i = 0; i < 4; i++) {
         const t = target[i];
         if (board[i].sym === t.sym && board[i].col === t.col) continue;
-        const found = board.findIndex((x, j) => j !== i && x.sym === t.sym && x.col === t.col);
+        const found = board.findIndex((x, j) => j !== i && !frozenSlots.includes(j) && x.sym === t.sym && x.col === t.col);
         if (found !== -1) {
           history.push(board.map(x => ({ ...x })));
           [board[i], board[found]] = [board[found], board[i]];
           lastSwapped = [i, found];
-          moves += 2;
+          movesUsed = Math.min(moveLimit, movesUsed + 2);
           selected = null;
           moveHistoryEmojis.push(buildRowEmoji());
           beep(620, 0.09, "triangle");
-          els.status.textContent = `Hint placed Slot ${i + 1} (+2 moves)`;
+          els.status.textContent = `Hint placed Slot ${i + 1} (-2 moves)`;
           renderBoard();
           return;
         }
@@ -755,7 +861,7 @@
     els.shareBtn.addEventListener("click", async () => {
       const label = currentMode === "daily" ? `Daily (${todayKey()})` : `Level ${currentLevel}`;
       const grid = moveHistoryEmojis.slice(-5).join("\n") || "🟩🟩🟩🟩";
-      const text = `Cipher & Shift — ${label}\nMoves: ${moves} | Streak: ${store.get("cs_streak", 0)}\n${grid}`;
+      const text = `Cipher & Shift — ${label}\nMoves: ${movesUsed} | Streak: ${store.get("cs_streak", 0)}\n${grid}`;
       try { await navigator.clipboard.writeText(text); els.shareBtn.textContent = "Copied!"; }
       catch { els.shareBtn.textContent = "Ready"; }
     });
